@@ -748,10 +748,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         // Fix: remove the inner div hide & hide the FULL outer card container
+        // Hide the FULL outer card container for any mismatched wide card
         document.querySelectorAll('h3, h2').forEach(heading => {
             const t = heading.textContent.toLowerCase();
-            if (brand === 'xbox' && (t.includes('ps5') || t.includes('playstation'))) {
-                // Walk up to the outer card that holds BOTH the image and the heading
+            let shouldHide = false;
+
+            if (brand === 'switch' || brand === 'nintendo') {
+                shouldHide = t.includes('ps5') || t.includes('ps4') || t.includes('playstation') || t.includes('xbox');
+            } else if (brand === 'xbox') {
+                shouldHide = t.includes('ps5') || t.includes('ps4') || t.includes('playstation') || t.includes('switch') || t.includes('nintendo');
+            } else if (brand === 'ps' || brand === 'ps5' || brand === 'playstation') {
+                shouldHide = t.includes('xbox') || t.includes('switch') || t.includes('nintendo');
+            }
+
+            if (shouldHide) {
                 let el = heading.parentElement;
                 while (el && el !== document.body) {
                     if (el.querySelector('img') && el.textContent.toLowerCase().includes('rm')) {
@@ -761,21 +771,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     el = el.parentElement;
                 }
             }
-        });
-    }
-
-    filterByBrand();
-
-    // Hook Reset Filters button: clear search/price/checkboxes, STAY on the current brand page
-    const resetBtn = Array.from(document.querySelectorAll('button, a'))
-        .find(el => el.textContent.trim().toLowerCase().includes('reset'));
-    if (resetBtn) {
-        resetBtn.addEventListener('click', function () {
-            // Wait a tiny moment for your default reset function to unhide everything,
-            // then immediately re-apply the current URL's ?brand=... filter
-            setTimeout(function () {
-                filterByBrand();
-            }, 0);
         });
     }
 });
